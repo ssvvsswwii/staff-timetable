@@ -23,12 +23,52 @@
       color: #1a2940;
     }
 
-    .subtitle {
-      text-align: center;
-      font-size: 13px;
-      color: #7f8c8d;
+    .meta-row {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
       margin-bottom: 24px;
+      font-size: 13px;
+      color: #555;
     }
+
+    .meta-row span { display: flex; align-items: center; gap: 8px; }
+
+    .meta-field {
+      border: none;
+      border-bottom: 1px solid #aab8cc;
+      outline: none;
+      font-size: 13px;
+      font-family: inherit;
+      color: #1a2940;
+      min-width: 160px;
+      padding: 2px 4px;
+      background: transparent;
+    }
+
+    .meta-field:focus { border-bottom-color: #2e4a72; }
+
+    .toolbar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      padding: 7px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.4px;
+    }
+
+    .btn-save  { background: #2e4a72; color: #fff; }
+    .btn-clear { background: #e74c3c; color: #fff; }
+    .btn-print { background: #27ae60; color: #fff; }
+    .btn:hover { opacity: 0.85; }
 
     .table-wrapper {
       overflow-x: auto;
@@ -55,7 +95,6 @@
     }
 
     thead tr.day-row th.info-header {
-      background: #1a2940;
       text-align: left;
       padding-left: 14px;
     }
@@ -68,7 +107,6 @@
       text-align: center;
       padding: 6px 4px;
       border: 1px solid #3a5a88;
-      letter-spacing: 0.3px;
     }
 
     tr.role-header td {
@@ -84,46 +122,75 @@
 
     tbody tr.staff-row td {
       border: 1px solid #dde3ec;
-      padding: 0;
       font-size: 12px;
     }
 
-    tbody tr.staff-row:nth-child(even) td {
-      background: #f7f9fc;
-    }
-
-    tbody tr.staff-row:hover td {
-      background: #eef3fb;
-    }
+    tbody tr.staff-row:nth-child(even) td { background: #f7f9fc; }
+    tbody tr.staff-row:hover td { background: #eef3fb; }
 
     td.info-cell {
-      padding: 8px 14px;
+      padding: 4px 10px;
       white-space: nowrap;
     }
 
     td.info-cell .row-num {
       font-weight: 700;
       color: #2e4a72;
-      margin-right: 6px;
+      margin-right: 4px;
+      font-size: 11px;
     }
 
-    td.info-cell .name-field {
-      display: inline-block;
+    /* Editable name field */
+    .name-input {
+      border: none;
       border-bottom: 1px dashed #aab8cc;
-      min-width: 120px;
-      height: 16px;
+      outline: none;
+      font-size: 12px;
+      font-family: inherit;
+      color: #1a2940;
+      width: 130px;
+      background: transparent;
+      padding: 4px 2px;
     }
 
+    .name-input:focus {
+      border-bottom: 1px solid #2e4a72;
+      background: #f0f6ff;
+    }
+
+    /* Editable shift cell */
     td.shift-cell {
-      text-align: center;
-      min-width: 52px;
-      height: 38px;
-      vertical-align: middle;
+      min-width: 70px;
+      height: 42px;
+      vertical-align: top;
+      padding: 2px 3px;
     }
 
-    td.shift-cell.am {
-      border-right: 1px dashed #c8d3e0;
+    td.shift-cell.am { border-right: 1px dashed #c8d3e0; }
+
+    .shift-input {
+      width: 100%;
+      height: 100%;
+      border: none;
+      outline: none;
+      font-size: 11px;
+      font-family: inherit;
+      color: #1a2940;
+      background: transparent;
+      text-align: center;
+      resize: none;
+      padding: 4px 2px;
+      min-height: 38px;
+      line-height: 1.3;
     }
+
+    .shift-input:focus {
+      background: #f0f6ff;
+      border-radius: 4px;
+    }
+
+    td.shift-cell.am .shift-input:focus { background: #dff0ff; }
+    td.shift-cell.pm .shift-input:focus { background: #fffbe6; }
 
     .legend {
       display: flex;
@@ -134,11 +201,7 @@
       color: #555;
     }
 
-    .legend span {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .legend span { display: flex; align-items: center; gap: 6px; }
 
     .legend .dot {
       width: 12px; height: 12px;
@@ -149,22 +212,43 @@
     .dot-am { background: #d0e8ff; border: 1px solid #90b8e0; }
     .dot-pm { background: #fff3cd; border: 1px solid #e0c068; }
 
+    .saved-notice {
+      text-align: center;
+      font-size: 12px;
+      color: #27ae60;
+      margin-top: 10px;
+      height: 18px;
+      transition: opacity 0.5s;
+    }
+
     @media print {
       body { background: #fff; padding: 10px; }
       .table-wrapper { box-shadow: none; }
+      .toolbar { display: none; }
+      .shift-input, .name-input { border: none; }
     }
   </style>
 </head>
 <body>
 
   <h1>Staff Weekly Timetable</h1>
-  <p class="subtitle">Week of: _____________________ &nbsp;&nbsp;|&nbsp;&nbsp; Branch: _____________________</p>
+
+  <div class="meta-row">
+    <span>Week of: <input class="meta-field" id="week" placeholder="e.g. 02 June 2026" /></span>
+    <span>Branch: <input class="meta-field" id="branch" placeholder="Branch name" /></span>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn btn-save"  onclick="saveData()">Save</button>
+    <button class="btn btn-print" onclick="window.print()">Print</button>
+    <button class="btn btn-clear" onclick="clearAll()">Clear All</button>
+  </div>
 
   <div class="table-wrapper">
-    <table>
+    <table id="timetable">
       <thead>
         <tr class="day-row">
-          <th class="info-header" rowspan="2" style="min-width:180px;">Name</th>
+          <th class="info-header" rowspan="2" style="min-width:190px;">Name</th>
           <th colspan="2">Monday</th>
           <th colspan="2">Tuesday</th>
           <th colspan="2">Wednesday</th>
@@ -183,26 +267,8 @@
           <th>AM</th><th>PM</th>
         </tr>
       </thead>
-      <tbody>
-
-        <tr class="role-header"><td colspan="15">Client Consultants</td></tr>
-
-        <tr class="staff-row"><td class="info-cell"><span class="row-num">1.</span><span class="name-field"></span></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td></tr>
-        <tr class="staff-row"><td class="info-cell"><span class="row-num">2.</span><span class="name-field"></span></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td></tr>
-        <tr class="staff-row"><td class="info-cell"><span class="row-num">3.</span><span class="name-field"></span></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td></tr>
-        <tr class="staff-row"><td class="info-cell"><span class="row-num">4.</span><span class="name-field"></span></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td></tr>
-        <tr class="staff-row"><td class="info-cell"><span class="row-num">5.</span><span class="name-field"></span></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td></tr>
-        <tr class="staff-row"><td class="info-cell"><span class="row-num">6.</span><span class="name-field"></span></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td></tr>
-        <tr class="staff-row"><td class="info-cell"><span class="row-num">7.</span><span class="name-field"></span></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td></tr>
-        <tr class="staff-row"><td class="info-cell"><span class="row-num">8.</span><span class="name-field"></span></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td></tr>
-        <tr class="staff-row"><td class="info-cell"><span class="row-num">9.</span><span class="name-field"></span></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td></tr>
-        <tr class="staff-row"><td class="info-cell"><span class="row-num">10.</span><span class="name-field"></span></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td></tr>
-
-        <tr class="role-header"><td colspan="15">Branch Managers</td></tr>
-
-        <tr class="staff-row"><td class="info-cell"><span class="row-num">1.</span><span class="name-field"></span></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td></tr>
-        <tr class="staff-row"><td class="info-cell"><span class="row-num">2.</span><span class="name-field"></span></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td><td class="shift-cell am"></td><td class="shift-cell pm"></td></tr>
-
+      <tbody id="tbody">
+        <!-- rows injected by JS -->
       </tbody>
     </table>
   </div>
@@ -211,6 +277,87 @@
     <span><span class="dot dot-am"></span> AM Shift</span>
     <span><span class="dot dot-pm"></span> PM Shift</span>
   </div>
+
+  <div class="saved-notice" id="notice"></div>
+
+  <script>
+    const DAYS = 7;
+    const ROLES = [
+      { label: 'Client Consultants', count: 10, key: 'cc' },
+      { label: 'Branch Managers',    count: 2,  key: 'bm' }
+    ];
+
+    function buildTable() {
+      const tbody = document.getElementById('tbody');
+      tbody.innerHTML = '';
+      ROLES.forEach(role => {
+        const hdr = document.createElement('tr');
+        hdr.className = 'role-header';
+        hdr.innerHTML = `<td colspan="${1 + DAYS * 2}">${role.label}</td>`;
+        tbody.appendChild(hdr);
+
+        for (let i = 1; i <= role.count; i++) {
+          const tr = document.createElement('tr');
+          tr.className = 'staff-row';
+          const nameTd = document.createElement('td');
+          nameTd.className = 'info-cell';
+          nameTd.innerHTML = `<span class="row-num">${i}.</span><input class="name-input" data-key="${role.key}_name_${i}" placeholder="Enter name" />`;
+          tr.appendChild(nameTd);
+
+          for (let d = 0; d < DAYS; d++) {
+            ['am','pm'].forEach(shift => {
+              const td = document.createElement('td');
+              td.className = `shift-cell ${shift}`;
+              td.innerHTML = `<textarea class="shift-input" data-key="${role.key}_${i}_d${d}_${shift}" placeholder="Time&#10;Place"></textarea>`;
+              tr.appendChild(td);
+            });
+          }
+          tbody.appendChild(tr);
+        }
+      });
+      loadData();
+    }
+
+    function saveData() {
+      document.querySelectorAll('[data-key]').forEach(el => {
+        localStorage.setItem(el.dataset.key, el.value);
+      });
+      localStorage.setItem('meta_week',   document.getElementById('week').value);
+      localStorage.setItem('meta_branch', document.getElementById('branch').value);
+      const notice = document.getElementById('notice');
+      notice.textContent = 'Saved!';
+      notice.style.opacity = '1';
+      setTimeout(() => { notice.style.opacity = '0'; }, 2000);
+    }
+
+    function loadData() {
+      document.querySelectorAll('[data-key]').forEach(el => {
+        const val = localStorage.getItem(el.dataset.key);
+        if (val !== null) el.value = val;
+      });
+      const w = localStorage.getItem('meta_week');
+      const b = localStorage.getItem('meta_branch');
+      if (w) document.getElementById('week').value = w;
+      if (b) document.getElementById('branch').value = b;
+    }
+
+    function clearAll() {
+      if (!confirm('Clear all data? This cannot be undone.')) return;
+      localStorage.clear();
+      document.querySelectorAll('[data-key]').forEach(el => el.value = '');
+      document.getElementById('week').value = '';
+      document.getElementById('branch').value = '';
+    }
+
+    // Auto-save on any input
+    document.addEventListener('input', e => {
+      if (e.target.dataset.key) localStorage.setItem(e.target.dataset.key, e.target.value);
+      if (e.target.id === 'week')   localStorage.setItem('meta_week', e.target.value);
+      if (e.target.id === 'branch') localStorage.setItem('meta_branch', e.target.value);
+    });
+
+    buildTable();
+  </script>
 
 </body>
 </html>
